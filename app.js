@@ -23,7 +23,7 @@ console.assert(toCents('4.50') === 450 && toCents('0.1') === 10 && toCents('0') 
 const empty = () => ({
   menu: [
     { id: 'mxiej67ph31w', name: 'Beef Tehari', price: 1500 },
-    { id: 'mxiejqfgfpjk', name: 'Beef Vuna with Khichuri', price: 1500 },
+    { id: 'mxiejqfgfpjk', name: 'Beef Vuna Khichuri', price: 1500 },
     { id: 'mxiejxag4hvz', name: 'Fuchka', price: 500 },
     { id: 'mxif2vuwv29e', name: 'Chicken Paties', price: 300 },
     { id: 'mxif4cneauyj', name: 'Halim', price: 700 },
@@ -32,7 +32,7 @@ const empty = () => ({
     { id: 'mxif71t6m3ne', name: 'Dal Puri', price: 200 },
     { id: 'mxif7cypr1xv', name: 'Morog Polau', price: 1500 },
     { id: 'mxif7t8ge4bz', name: 'Dudh Chitoi', price: 200 },
-    { id: 'mxif85rc06vo', name: 'Patisapta (পাটিসাপটা )', price: 300 },
+    { id: 'mxif85rc06vo', name: 'Patisapta', price: 300 },
   ],
   open: [], orders: [], nextCustomer: 1,
 });
