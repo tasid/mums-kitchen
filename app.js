@@ -75,13 +75,14 @@ function render() {
 }
 
 function renderTabs() {
-  const menuTab = `<button class="tab menu-tab" role="tab" aria-selected="${active === 'menu'}" data-tab="menu">☰ Menu <span class="count">${data.menu.length}</span></button>`;
-  const orderTabs = data.open.map(o => `
+  $('menuCount').textContent = data.menu.length;
+  if (active === 'menu') $('menuNav').setAttribute('aria-current', 'page');
+  else $('menuNav').removeAttribute('aria-current');
+  $('tabs').innerHTML = data.open.map(o => `
     <div class="tab-wrap">
       <button class="tab" role="tab" aria-selected="${active === o.customer}" data-tab="${o.customer}">Customer #${o.customer} <span class="count">${money(orderTotal(linesOf(o)))}</span></button>
       <button class="tab-close" data-close="${o.customer}" aria-label="Close Customer #${o.customer}" title="Close order">×</button>
     </div>`).join('');
-  $('tabs').innerHTML = menuTab + orderTabs;
 }
 
 function renderMenu() {
@@ -111,7 +112,7 @@ function renderOrder() {
   $('gridEmpty').hidden = !!shown.length;
   $('gridEmpty').innerHTML = data.menu.length
     ? '<b>No match</b>Try a different search.'
-    : '<b>Menu is empty</b>Open the ☰ Menu tab to add items.';
+    : '<b>Menu is empty</b>Open Menu on the left to add items.';
 
   $('orderTitle').textContent = `Customer #${order.customer}`;
   $('lines').innerHTML = lines.map(l => `
@@ -148,7 +149,7 @@ $('tabs').addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]');
   const close = e.target.closest('[data-close]');
   if (tab) {
-    active = tab.dataset.tab === 'menu' ? 'menu' : Number(tab.dataset.tab);
+    active = Number(tab.dataset.tab);
     render();
   } else if (close) {
     const order = data.open.find(o => o.customer === Number(close.dataset.close));
@@ -161,6 +162,7 @@ $('tabs').addEventListener('click', e => {
 });
 
 $('newOrder').addEventListener('click', newOrder);
+$('menuNav').addEventListener('click', () => { active = 'menu'; render(); });
 
 // ---------- order ----------
 $('search').addEventListener('input', renderOrder);

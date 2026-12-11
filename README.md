@@ -6,12 +6,12 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no server.
 
 ## Use it
 
-- **☰ Menu tab**: add, edit and delete items (name + price).
+- **Menu** (left sidebar): add, edit and delete items (name + price).
 - **Customer tabs**: tap an item card to add it; use − / + / × to adjust. The tab shows the running total.
 - **+ New order**: opens a tab for the next customer number.
 - **Submit order**: saves the order to History and closes the tab.
-- **History**: past orders with today's count and total.
-- **Backup**: export everything to a JSON file, import it back, or start a new day (customer numbers restart at #1).
+- **History** (left sidebar): past orders with today's count and total.
+- **Backup** (left sidebar): export everything to a JSON file, import it back, or start a new day (customer numbers restart at #1).
 
 ## Where data is stored
 

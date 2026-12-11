@@ -7,15 +7,30 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<div class="app">
+<div class="sidebar">
   <div class="brand">Mum's <span>Kitchen</span></div>
+  <nav class="side-nav" aria-label="Main">
+    <button class="nav-item" id="menuNav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Menu</span><span class="count" id="menuCount">0</span>
+    </button>
+    <button class="nav-item" id="historyBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>History</span>
+    </button>
+    <button class="nav-item" id="backupBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      <span>Backup</span>
+    </button>
+  </nav>
+</div>
+
+<div class="content">
+<header>
   <div class="tabs-row">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Menu and open orders"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Open orders"></div>
     <button class="new-order" id="newOrder">+ New order</button>
-  </div>
-  <div class="hdr-actions">
-    <button class="ghost" id="historyBtn">History</button>
-    <button class="ghost" id="backupBtn">Backup</button>
   </div>
 </header>
 
@@ -68,6 +83,8 @@
     </aside>
   </div>
 </main>
+</div>
+</div>
 
 <dialog id="historyDlg" aria-labelledby="historyTitle">
   <div class="dlg-head"><h3 id="historyTitle">Order history</h3><button class="ghost" data-close-dialog>Close</button></div>

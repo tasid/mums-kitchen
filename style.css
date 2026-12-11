@@ -10,10 +10,22 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid #4c6ef5; outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Header + tabs */
-header { display: flex; align-items: flex-end; gap: 20px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
-.brand { font-weight: 700; font-size: 18px; padding: 16px 0; white-space: nowrap; }
+/* App shell: sidebar + content */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--line); padding: 0 12px; position: sticky; top: 0; height: 100vh; }
+.brand { font-weight: 700; font-size: 18px; padding: 16px 12px; white-space: nowrap; }
 .brand span { color: var(--accent); }
+.side-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.nav-item { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: transparent; color: var(--muted); padding: 10px 12px; border-radius: 10px; font-weight: 600; text-align: left; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.nav-item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item .count { margin-left: auto; background: var(--line); color: var(--text); font-size: 12px; border-radius: 999px; padding: 1px 8px; }
+.nav-item[aria-current="page"] .count { background: #ffe8cc; color: var(--accent); }
+.content { min-width: 0; }
+
+/* Header + tabs */
+header { display: flex; align-items: flex-end; gap: 20px; padding: 0 24px; min-height: 57px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
 .tabs-row { display: flex; align-items: flex-end; flex: 1; overflow-x: auto; }
 .tabs { display: flex; align-items: flex-end; gap: 4px; }
 .tab { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--muted); padding: 14px 16px 12px; border-bottom: 3px solid transparent; font-weight: 600; white-space: nowrap; }
@@ -21,14 +33,12 @@ header { display: flex; align-items: flex-end; gap: 20px; padding: 0 24px; backg
 .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .tab .count { background: var(--line); color: var(--text); font-size: 12px; border-radius: 999px; padding: 1px 8px; }
 .tab[aria-selected="true"] .count { background: var(--accent-soft); color: var(--accent); }
-.tab.menu-tab { margin-right: 8px; padding-right: 20px; border-right: 1px solid var(--line); }
 .tab-wrap { display: flex; align-items: center; }
 .tab-wrap .tab { padding-right: 6px; }
 .tab-close { border: 0; background: transparent; color: var(--muted); width: 26px; height: 26px; border-radius: 8px; margin-bottom: 8px; font-size: 16px; line-height: 1; }
 .tab-close:hover { background: var(--bg); color: var(--danger); }
 .new-order { margin: 0 0 8px 6px; border: 1px dashed var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 6px 12px; font-weight: 600; white-space: nowrap; }
 .new-order:hover { background: #ffe8cc; }
-.hdr-actions { display: flex; gap: 8px; padding-bottom: 8px; }
 .ghost { background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; color: var(--text); }
 .ghost:hover { background: var(--bg); }
 .ghost:disabled { opacity: .5; cursor: not-allowed; }
@@ -121,10 +131,13 @@ dialog h3 { margin: 0 0 16px; font-size: 20px; }
 .toast.error { background: var(--danger); }
 
 @media (max-width: 860px) {
-  header { flex-wrap: wrap; padding: 0 16px; }
-  .brand { padding: 12px 0 0; }
-  .tabs-row { flex-basis: 100%; order: 3; }
-  .hdr-actions { padding: 8px 0 0; margin-left: auto; }
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .brand { padding: 12px 8px; }
+  .side-nav { flex-direction: row; margin: 0 0 0 auto; }
+  .nav-item { width: auto; padding: 8px 10px; }
+  .nav-item span:not(.count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  header { padding: 0 16px; min-height: 0; }
   main { padding: 16px; }
   .order-view, .menu-view { grid-template-columns: 1fr; }
   aside.panel { position: static; max-height: none; }
