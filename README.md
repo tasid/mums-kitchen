@@ -1,0 +1,41 @@
+# Mum's Kitchen: Order Counter
+
+A simple billing screen for a food counter. Keep a menu of items and prices, open a tab per customer, tap items to build the order, and submit. Totals are calculated as you go.
+
+Plain HTML, CSS and JavaScript. No build step, no dependencies, no server.
+
+## Use it
+
+- **☰ Menu tab**: add, edit and delete items (name + price).
+- **Customer tabs**: tap an item card to add it; use − / + / × to adjust. The tab shows the running total.
+- **+ New order**: opens a tab for the next customer number.
+- **Submit order**: saves the order to History and closes the tab.
+- **History**: past orders with today's count and total.
+- **Backup**: export everything to a JSON file, import it back, or start a new day (customer numbers restart at #1).
+
+## Where data is stored
+
+Everything is saved in the browser's `localStorage` on the device you use. It is **not** shared between devices or browsers, and clearing browser data deletes it. Use **Backup → Export data** regularly.
+
+## Run locally
+
+Open `index.html` in a browser. That's it.
+
+## Deploy to GitHub Pages
+
+1. Create a GitHub repository and push this folder to the `main` branch.
+2. In the repository, go to **Settings → Pages**.
+3. Under **Build and deployment**, pick **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
+4. After a minute the site is live at `https://<your-username>.github.io/<repo-name>/`.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page layout |
+| `style.css` | Light theme |
+| `app.js` | Logic and storage |
+| `mockup.html` | Original design mockup (reference only) |
+| `PLAN.md` | Project plan |
+
+To change the currency sign, edit `CURRENCY` at the top of `app.js`.

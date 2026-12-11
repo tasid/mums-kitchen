@@ -1,0 +1,334 @@
+// Mum's Kitchen order counter. All data lives in this browser's localStorage.
+const CURRENCY = '$';
+const KEY = 'mk-data';
+const COLORS = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'];
+const STRIPES = ['#ffd8bf', '#c5e3fb', '#c3ecc9', '#ddd5fb', '#fbe9a6', '#fbd0e2'];
+
+const $ = id => document.getElementById(id);
+const money = cents => CURRENCY + (cents / 100).toFixed(2);
+const toCents = text => {
+  const n = Number(text);
+  return text !== '' && Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const orderTotal = lines => lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+const itemCount = lines => lines.reduce((sum, l) => sum + l.qty, 0);
+
+// Self-check of the money math; shows in the browser console if broken.
+console.assert(orderTotal([{ price: 150, qty: 2 }, { price: 1999, qty: 1 }]) === 2299, 'orderTotal broken');
+console.assert(toCents('4.50') === 450 && toCents('0.1') === 10 && toCents('0') === null && toCents('abc') === null && toCents('') === null, 'toCents broken');
+
+// ---------- data ----------
+const empty = () => ({ menu: [], open: [], orders: [], nextCustomer: 1 });
+
+function isValid(d) {
+  return d && typeof d === 'object'
+    && Array.isArray(d.menu) && d.menu.every(m => m && typeof m.id === 'string' && typeof m.name === 'string' && Number.isInteger(m.price))
+    && Array.isArray(d.open) && d.open.every(o => o && Number.isInteger(o.customer) && o.lines && typeof o.lines === 'object')
+    && Array.isArray(d.orders) && d.orders.every(o => o && Number.isInteger(o.customer) && Number.isInteger(o.total) && Array.isArray(o.items))
+    && Number.isInteger(d.nextCustomer);
+}
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (isValid(d)) return d;
+  } catch { /* fall through to empty */ }
+  return empty();
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch {
+    toast('Could not save. Browser storage is full or blocked.', true);
+  }
+}
+
+let data = load();
+let active = null;      // 'menu' or a customer number
+let editingId = null;   // menu item being edited
+
+const findItem = id => data.menu.find(m => m.id === id);
+const colorOf = id => Math.max(0, data.menu.findIndex(m => m.id === id)) % COLORS.length;
+const current = () => data.open.find(o => o.customer === active);
+// Lines of an open order, joined with current menu name/price. Deleted items drop out.
+const linesOf = order => Object.entries(order.lines)
+  .map(([id, qty]) => ({ ...findItem(id), id, qty }))
+  .filter(l => l.name !== undefined && l.qty > 0);
+
+function newOrder() {
+  const order = { customer: data.nextCustomer++, lines: {} };
+  data.open.push(order);
+  active = order.customer;
+  save();
+  render();
+}
+
+// ---------- rendering ----------
+function render() {
+  renderTabs();
+  const isMenu = active === 'menu';
+  $('menuView').hidden = !isMenu;
+  $('orderView').hidden = isMenu;
+  isMenu ? renderMenu() : renderOrder();
+}
+
+function renderTabs() {
+  const menuTab = `<button class="tab menu-tab" role="tab" aria-selected="${active === 'menu'}" data-tab="menu">☰ Menu <span class="count">${data.menu.length}</span></button>`;
+  const orderTabs = data.open.map(o => `
+    <div class="tab-wrap">
+      <button class="tab" role="tab" aria-selected="${active === o.customer}" data-tab="${o.customer}">Customer #${o.customer} <span class="count">${money(orderTotal(linesOf(o)))}</span></button>
+      <button class="tab-close" data-close="${o.customer}" aria-label="Close Customer #${o.customer}" title="Close order">×</button>
+    </div>`).join('');
+  $('tabs').innerHTML = menuTab + orderTabs;
+}
+
+function renderMenu() {
+  $('menuTitle').textContent = `Menu items (${data.menu.length})`;
+  $('menuTable').hidden = !data.menu.length;
+  $('menuEmpty').hidden = !!data.menu.length;
+  $('menuRows').innerHTML = data.menu.map((m, i) => `
+    <tr class="${m.id === editingId ? 'editing' : ''}">
+      <td><span class="swatch" style="background:${STRIPES[i % STRIPES.length]}"></span>${esc(m.name)}</td>
+      <td class="num">${money(m.price)}</td>
+      <td class="num"><button class="link" data-edit="${m.id}">Edit</button><button class="link del" data-del="${m.id}">Delete</button></td>
+    </tr>`).join('');
+}
+
+function renderOrder() {
+  const order = current();
+  const lines = linesOf(order);
+  const qtyById = Object.fromEntries(lines.map(l => [l.id, l.qty]));
+  const q = $('search').value.trim().toLowerCase();
+  const shown = data.menu.filter(m => m.name.toLowerCase().includes(q));
+
+  $('grid').innerHTML = shown.map(m => `
+    <button class="card ${COLORS[colorOf(m.id)]}" data-add="${m.id}" aria-label="Add ${esc(m.name)}, ${money(m.price)}">
+      ${qtyById[m.id] ? `<span class="badge">${qtyById[m.id]}</span>` : ''}
+      <span class="name">${esc(m.name)}</span><span class="price">${money(m.price)}</span>
+    </button>`).join('');
+  $('gridEmpty').hidden = !!shown.length;
+  $('gridEmpty').innerHTML = data.menu.length
+    ? '<b>No match</b>Try a different search.'
+    : '<b>Menu is empty</b>Open the ☰ Menu tab to add items.';
+
+  $('orderTitle').textContent = `Customer #${order.customer}`;
+  $('lines').innerHTML = lines.map(l => `
+    <li class="line">
+      <span class="dot" style="background:${STRIPES[colorOf(l.id)]}"></span>
+      <div><div class="nm">${esc(l.name)}</div><div class="sub">${l.qty} × ${money(l.price)}</div>
+        <div class="qty">
+          <button data-dec="${l.id}" aria-label="One less ${esc(l.name)}">−</button>
+          <button data-inc="${l.id}" aria-label="One more ${esc(l.name)}">+</button>
+          <button class="rm" data-rm="${l.id}" aria-label="Remove ${esc(l.name)}">×</button>
+        </div></div>
+      <span class="amt">${money(l.price * l.qty)}</span>
+    </li>`).join('');
+  $('lines').hidden = !lines.length;
+  $('linesEmpty').hidden = !!lines.length;
+  $('itemCount').textContent = itemCount(lines);
+  $('grand').textContent = money(orderTotal(lines));
+  $('submitBtn').disabled = !lines.length;
+  $('clearBtn').disabled = !lines.length;
+}
+
+let toastTimer;
+function toast(msg, isError = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', isError);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ---------- tabs ----------
+$('tabs').addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  const close = e.target.closest('[data-close]');
+  if (tab) {
+    active = tab.dataset.tab === 'menu' ? 'menu' : Number(tab.dataset.tab);
+    render();
+  } else if (close) {
+    const order = data.open.find(o => o.customer === Number(close.dataset.close));
+    if (linesOf(order).length && !confirm(`Discard the order for Customer #${order.customer}?`)) return;
+    data.open = data.open.filter(o => o !== order);
+    if (active === order.customer) active = data.open.length ? data.open[data.open.length - 1].customer : 'menu';
+    save();
+    render();
+  }
+});
+
+$('newOrder').addEventListener('click', newOrder);
+
+// ---------- order ----------
+$('search').addEventListener('input', renderOrder);
+
+$('grid').addEventListener('click', e => {
+  const card = e.target.closest('[data-add]');
+  if (!card) return;
+  const order = current();
+  order.lines[card.dataset.add] = (order.lines[card.dataset.add] || 0) + 1;
+  save();
+  render();
+});
+
+$('lines').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const lines = current().lines;
+  const { inc, dec, rm } = btn.dataset;
+  if (inc) lines[inc]++;
+  if (dec && --lines[dec] <= 0) delete lines[dec];
+  if (rm) delete lines[rm];
+  save();
+  render();
+});
+
+$('clearBtn').addEventListener('click', () => {
+  if (!confirm('Remove all items from this order?')) return;
+  current().lines = {};
+  save();
+  render();
+});
+
+$('submitBtn').addEventListener('click', () => {
+  const order = current();
+  const lines = linesOf(order);
+  if (!lines.length) return;
+  const total = orderTotal(lines);
+  data.orders.push({
+    customer: order.customer,
+    items: lines.map(({ name, price, qty }) => ({ name, price, qty })),
+    total,
+    at: new Date().toISOString(),
+  });
+  data.open = data.open.filter(o => o !== order);
+  toast(`✓ Customer #${order.customer} saved: ${money(total)}`);
+  $('search').value = '';
+  if (data.open.length) {
+    active = data.open[0].customer;
+    save();
+    render();
+  } else {
+    newOrder();
+  }
+});
+
+// ---------- menu ----------
+function resetForm() {
+  editingId = null;
+  $('itemForm').reset();
+  $('formTitle').textContent = 'Add menu item';
+  $('itemSave').textContent = 'Add item';
+  $('itemCancel').hidden = true;
+}
+
+$('itemForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('itemName').value.trim();
+  const price = toCents($('itemPrice').value);
+  if (!name) return toast('Enter an item name.', true);
+  if (price === null) return toast('Enter a price above 0.', true);
+  if (editingId) {
+    Object.assign(findItem(editingId), { name, price });
+    toast(`Saved ${name}`);
+  } else {
+    data.menu.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, price });
+    toast(`Added ${name}`);
+  }
+  resetForm();
+  save();
+  render();
+  $('itemName').focus();
+});
+
+$('itemCancel').addEventListener('click', () => { resetForm(); render(); });
+
+$('menuRows').addEventListener('click', e => {
+  const { edit, del } = e.target.dataset;
+  if (edit) {
+    const m = findItem(edit);
+    editingId = edit;
+    $('itemName').value = m.name;
+    $('itemPrice').value = (m.price / 100).toFixed(2);
+    $('formTitle').textContent = 'Edit menu item';
+    $('itemSave').textContent = 'Save changes';
+    $('itemCancel').hidden = false;
+    render();
+    $('itemName').focus();
+  } else if (del) {
+    const m = findItem(del);
+    if (!confirm(`Delete "${m.name}" from the menu? It will also be removed from open orders.`)) return;
+    data.menu = data.menu.filter(x => x !== m);
+    data.open.forEach(o => delete o.lines[del]);
+    if (editingId === del) resetForm();
+    save();
+    render();
+  }
+});
+
+// ---------- history ----------
+$('historyBtn').addEventListener('click', () => {
+  const today = new Date().toDateString();
+  const todays = data.orders.filter(o => new Date(o.at).toDateString() === today);
+  $('todayCount').textContent = todays.length;
+  $('todayTotal').textContent = money(todays.reduce((s, o) => s + o.total, 0));
+  $('historyList').innerHTML = data.orders.length
+    ? data.orders.slice().reverse().map(o => `
+      <details>
+        <summary><b>Customer #${o.customer}</b><span>${esc(new Date(o.at).toLocaleString())}</span><b>${money(o.total)}</b></summary>
+        <ul>${o.items.map(i => `<li>${esc(i.name)}: ${i.qty} × ${money(i.price)}</li>`).join('')}</ul>
+      </details>`).join('')
+    : '<div class="empty"><b>No orders yet</b>Submitted orders show up here.</div>';
+  $('historyDlg').showModal();
+});
+
+// ---------- backup ----------
+$('backupBtn').addEventListener('click', () => $('backupDlg').showModal());
+document.querySelectorAll('[data-close-dialog]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+$('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `mums-kitchen-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+$('importBtn').addEventListener('click', () => $('importFile').click());
+
+$('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let d;
+  try { d = JSON.parse(await file.text()); } catch { d = null; }
+  if (!isValid(d)) return toast('That file is not a Mum\'s Kitchen backup.', true);
+  if (!confirm('Replace all data on this device with this backup?')) return;
+  data = d;
+  active = data.open.length ? data.open[0].customer : 'menu';
+  resetForm();
+  save();
+  render();
+  $('backupDlg').close();
+  toast('Backup imported');
+});
+
+$('resetNumBtn').addEventListener('click', () => {
+  if (data.open.some(o => linesOf(o).length)) return toast('Submit or close open orders first.', true);
+  if (!confirm('Start a new day? Customer numbers restart at #1. History is kept.')) return;
+  data.open = [];
+  data.nextCustomer = 1;
+  $('backupDlg').close();
+  newOrder();
+  toast('New day started');
+});
+
+// ---------- start ----------
+if (!data.open.length) data.open.push({ customer: data.nextCustomer++, lines: {} });
+active = data.menu.length ? data.open[0].customer : 'menu';
+save();
+render();

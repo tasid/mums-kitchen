@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mum's Kitchen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Mum's <span>Kitchen</span></div>
+  <div class="tabs-row">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Menu and open orders"></div>
+    <button class="new-order" id="newOrder">+ New order</button>
+  </div>
+  <div class="hdr-actions">
+    <button class="ghost" id="historyBtn">History</button>
+    <button class="ghost" id="backupBtn">Backup</button>
+  </div>
+</header>
+
+<main>
+  <!-- Menu tab: manage items -->
+  <div class="menu-view" id="menuView" hidden>
+    <section class="panel" aria-labelledby="formTitle">
+      <h2 id="formTitle">Add menu item</h2>
+      <form class="form" id="itemForm">
+        <label>Item name<input id="itemName" maxlength="40" placeholder="e.g. Chicken Roll" required></label>
+        <label>Price ($)<input id="itemPrice" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <div class="form-actions">
+          <button class="primary" id="itemSave">Add item</button>
+          <button class="ghost" type="button" id="itemCancel" hidden>Cancel</button>
+        </div>
+        <p class="hint">Price changes apply to new orders only. Submitted orders keep their price.</p>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="menuTitle">
+      <h2 id="menuTitle">Menu items</h2>
+      <table id="menuTable">
+        <thead><tr><th>Item</th><th class="num">Price</th><th class="num">Actions</th></tr></thead>
+        <tbody id="menuRows"></tbody>
+      </table>
+      <div class="empty" id="menuEmpty" hidden><b>No items yet</b>Add your first item with the form.</div>
+    </section>
+  </div>
+
+  <!-- Customer tab: take an order -->
+  <div class="order-view" id="orderView" hidden>
+    <section class="panel" aria-label="Pick items">
+      <h2>Tap item to add</h2>
+      <input class="search" id="search" type="search" placeholder="Search items…" aria-label="Search items">
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="gridEmpty" hidden></div>
+    </section>
+
+    <aside class="panel" aria-label="Current order">
+      <div class="order-head"><h3 id="orderTitle"></h3><small>Order in progress</small></div>
+      <ul class="lines" id="lines"></ul>
+      <div class="empty" id="linesEmpty" hidden><b>No items yet</b>Tap an item on the left to add it.</div>
+      <div class="totals">
+        <div class="row"><span>Items</span><span id="itemCount">0</span></div>
+        <div class="grand"><span>Total</span><b id="grand">$0.00</b></div>
+        <div class="actions">
+          <button class="ghost" id="clearBtn">Clear</button>
+          <button class="primary" id="submitBtn">Submit order →</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="historyDlg" aria-labelledby="historyTitle">
+  <div class="dlg-head"><h3 id="historyTitle">Order history</h3><button class="ghost" data-close-dialog>Close</button></div>
+  <div class="stats">
+    <div class="stat"><small>Today's orders</small><b id="todayCount">0</b></div>
+    <div class="stat"><small>Today's total</small><b id="todayTotal">$0.00</b></div>
+  </div>
+  <div class="history" id="historyList"></div>
+</dialog>
+
+<dialog id="backupDlg" aria-labelledby="backupTitle">
+  <div class="dlg-head"><h3 id="backupTitle">Backup</h3><button class="ghost" data-close-dialog>Close</button></div>
+  <div class="backup">
+    <div><button class="primary" id="exportBtn">Export data</button><p>Downloads the menu, open orders and history as a JSON file.</p></div>
+    <div><button class="ghost" id="importBtn">Import data</button><input type="file" id="importFile" accept=".json,application/json" hidden><p>Replaces everything on this device with the chosen backup file.</p></div>
+    <div><button class="ghost" id="resetNumBtn">Start new day</button><p>Restarts customer numbers from #1. Open orders must be submitted or closed first.</p></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
