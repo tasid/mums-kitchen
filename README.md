@@ -38,4 +38,6 @@ Open `index.html` in a browser. That's it.
 | `mockup.html` | Original design mockup (reference only) |
 | `PLAN.md` | Project plan |
 
+A device with no saved data starts with the default menu, set in `empty()` in `app.js`.
+
 To change the currency sign, edit `CURRENCY` at the top of `app.js`.

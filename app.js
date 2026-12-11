@@ -19,7 +19,23 @@ console.assert(orderTotal([{ price: 150, qty: 2 }, { price: 1999, qty: 1 }]) ===
 console.assert(toCents('4.50') === 450 && toCents('0.1') === 10 && toCents('0') === null && toCents('abc') === null && toCents('') === null, 'toCents broken');
 
 // ---------- data ----------
-const empty = () => ({ menu: [], open: [], orders: [], nextCustomer: 1 });
+// Starting data for a device with nothing saved yet. Prices are in cents.
+const empty = () => ({
+  menu: [
+    { id: 'mxiej67ph31w', name: 'Beef Tehari', price: 1500 },
+    { id: 'mxiejqfgfpjk', name: 'Beef Vuna with Khichuri', price: 1500 },
+    { id: 'mxiejxag4hvz', name: 'Fuchka', price: 500 },
+    { id: 'mxif2vuwv29e', name: 'Chicken Paties', price: 300 },
+    { id: 'mxif4cneauyj', name: 'Halim', price: 700 },
+    { id: 'mxif4nc0llxr', name: 'Jhal Muri', price: 300 },
+    { id: 'mxif56bci37x', name: 'Chom Chom', price: 200 },
+    { id: 'mxif71t6m3ne', name: 'Dal Puri', price: 200 },
+    { id: 'mxif7cypr1xv', name: 'Morog Polau', price: 1500 },
+    { id: 'mxif7t8ge4bz', name: 'Dudh Chitoi', price: 200 },
+    { id: 'mxif85rc06vo', name: 'Patisapta (পাটিসাপটা )', price: 300 },
+  ],
+  open: [], orders: [], nextCustomer: 1,
+});
 
 function isValid(d) {
   return d && typeof d === 'object'
