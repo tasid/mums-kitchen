@@ -102,6 +102,17 @@
     <div><button class="ghost" id="importBtn">Import data</button><input type="file" id="importFile" accept=".json,application/json" hidden><p>Replaces everything on this device with the chosen backup file.</p></div>
     <div><button class="ghost" id="resetNumBtn">Start new day</button><p>Restarts customer numbers from #1. Open orders must be submitted or closed first.</p></div>
   </div>
+  <form class="form sync" id="sheetForm">
+    <h4>Google Sheet sync</h4>
+    <label>Web app URL<input id="sheetUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label>Password<input id="sheetKey" type="password" autocomplete="off"></label>
+    <div class="form-actions">
+      <button class="primary">Save</button>
+      <button class="ghost" type="button" id="syncNow">Sync now</button>
+    </div>
+    <p class="hint" id="sheetStatus" role="status"></p>
+    <p class="hint">Leave both boxes empty and Save to turn sync off. Setup steps are in the README.</p>
+  </form>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

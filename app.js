@@ -224,6 +224,7 @@ $('submitBtn').addEventListener('click', () => {
   });
   data.open = data.open.filter(o => o !== order);
   toast(`✓ Customer #${order.customer} saved: ${money(total)}`);
+  syncOrders();
   $('search').value = '';
   if (data.open.length) {
     active = data.open[0].customer;
@@ -304,7 +305,12 @@ $('historyBtn').addEventListener('click', () => {
 });
 
 // ---------- backup ----------
-$('backupBtn').addEventListener('click', () => $('backupDlg').showModal());
+$('backupBtn').addEventListener('click', () => {
+  $('sheetUrl').value = sheet ? sheet.url : '';
+  $('sheetKey').value = sheet ? sheet.key : '';
+  renderSync();
+  $('backupDlg').showModal();
+});
 document.querySelectorAll('[data-close-dialog]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 
 $('exportBtn').addEventListener('click', () => {
@@ -345,8 +351,110 @@ $('resetNumBtn').addEventListener('click', () => {
   toast('New day started');
 });
 
+// ---------- Google Sheet sync ----------
+// Sends each submitted order to a Google Apps Script web app (see google-apps-script.js).
+// data.orders is the queue: an order without `synced` is still waiting. The script skips
+// order IDs it already has, so sending the same order twice is safe.
+// URL and password live under their own key so Export data never includes them.
+const SHEET_KEY = 'mk-sheet';
+let sheet = null; // { url, key } or null when sync is off
+try { sheet = JSON.parse(localStorage.getItem(SHEET_KEY)); } catch { /* sync stays off */ }
+let syncing = false;
+let syncError = '';
+
+function sheetRow(o, key) {
+  const at = new Date(o.at);
+  return {
+    key,
+    id: `${o.at}-c${o.customer}`,
+    date: at.toLocaleDateString('en-CA'), // YYYY-MM-DD in this device's time zone
+    time: at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    customer: o.customer,
+    items: o.items.map(i => `${i.name} ×${i.qty}`).join(', '),
+    count: itemCount(o.items),
+    total: o.total / 100,
+  };
+}
+{
+  const r = sheetRow({ at: '2026-12-11T14:05:00Z', customer: 12, total: 3500, items: [{ name: 'Tehari', price: 1500, qty: 2 }, { name: 'Fuchka', price: 500, qty: 1 }] }, 'k');
+  console.assert(r.id === '2026-12-11T14:05:00Z-c12' && r.items === 'Tehari ×2, Fuchka ×1' && r.count === 3 && r.total === 35 && /^\d{4}-\d{2}-\d{2}$/.test(r.date), 'sheetRow broken');
+}
+
+function renderSync() {
+  const waiting = data.orders.filter(o => !o.synced).length;
+  $('sheetStatus').classList.toggle('error', !!syncError);
+  $('sheetStatus').textContent = !sheet ? 'Off. Orders are kept on this device only.'
+    : syncError || (syncing ? 'Sending…'
+    : waiting ? `${waiting} order${waiting === 1 ? '' : 's'} waiting to be sent.` : 'All orders are in the sheet.');
+}
+
+async function syncOrders(manual = false) {
+  if (!sheet || syncing) return renderSync();
+  syncing = true;
+  syncError = '';
+  renderSync();
+  let serverError = false;
+  try {
+    let o;
+    // Loop until nothing is left, so orders submitted mid-sync are sent too.
+    while ((o = data.orders.find(x => !x.synced))) {
+      let reply;
+      try {
+        const res = await fetch(sheet.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' }, // plain text: no CORS preflight
+          body: JSON.stringify(sheetRow(o, sheet.key)),
+        });
+        reply = await res.text();
+      } catch {
+        throw new Error('No connection. Orders will be sent when back online.');
+      }
+      if (reply !== 'ok') {
+        serverError = true;
+        throw new Error(reply.startsWith('error:') ? `Sheet: ${reply.slice(6).trim()}` : 'Sheet did not answer. Check the web app URL.');
+      }
+      o.synced = true;
+      save();
+    }
+  } catch (err) {
+    syncError = err.message;
+  } finally {
+    syncing = false;
+    renderSync();
+  }
+  if (syncError && (manual || serverError)) toast(syncError, true);
+  else if (manual && !syncError) toast('Sheet is up to date');
+}
+
+$('sheetForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const url = $('sheetUrl').value.trim();
+  const key = $('sheetKey').value;
+  if (!url && !key) {
+    sheet = null;
+    localStorage.removeItem(SHEET_KEY);
+    syncError = '';
+    renderSync();
+    return toast('Sheet sync turned off');
+  }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) return toast('Paste the web app URL ending in /exec.', true);
+  if (!key) return toast('Enter the password from the script.', true);
+  sheet = { url, key };
+  try {
+    localStorage.setItem(SHEET_KEY, JSON.stringify(sheet));
+  } catch {
+    return toast('Could not save. Browser storage is full or blocked.', true);
+  }
+  toast('Sheet settings saved');
+  syncOrders(true);
+});
+
+$('syncNow').addEventListener('click', () => sheet ? syncOrders(true) : toast('Save the URL and password first.', true));
+window.addEventListener('online', () => syncOrders());
+
 // ---------- start ----------
 if (!data.open.length) data.open.push({ customer: data.nextCustomer++, lines: {} });
 active = data.menu.length ? data.open[0].customer : 'menu';
 save();
 render();
+syncOrders();

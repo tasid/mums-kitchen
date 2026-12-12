@@ -17,6 +17,21 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no server.
 
 Everything is saved in the browser's `localStorage` on the device you use. It is **not** shared between devices or browsers, and clearing browser data deletes it. Use **Backup → Export data** regularly.
 
+## Send orders to a Google Sheet (optional)
+
+Each submitted order can also be added as a row to a Google Sheet: order ID, date, time, customer number, items, item count and total.
+
+1. Create a Google Sheet.
+2. In the sheet, open **Extensions → Apps Script**, replace the code with the contents of `google-apps-script.js`, and change `KEY` to a password of your choice. Save.
+3. Click **Deploy → New deployment**, choose type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, and deploy. Approve Google's permission prompt and copy the web app URL (ends in `/exec`).
+4. In the app, open **Backup → Google Sheet sync**, paste the URL and the password, and click **Save**.
+
+Orders are sent when submitted, when the page opens, when the internet comes back, and when you click **Sync now**. If a send fails, the order waits on the device and is retried; the sheet never gets the same order twice. Orders already in History are sent the first time sync is set up. The URL and password are stored only in this browser and are not included in exported backups.
+
+If you edit the script later, use **Deploy → Manage deployments → Edit → Version: New version**, otherwise the old code keeps running.
+
+The password only stops strangers who find the URL from adding rows. Nobody can read the sheet without your Google login.
+
 ## Run locally
 
 Open `index.html` in a browser. That's it.
@@ -35,6 +50,7 @@ Open `index.html` in a browser. That's it.
 | `index.html` | Page layout |
 | `style.css` | Light theme |
 | `app.js` | Logic and storage |
+| `google-apps-script.js` | Script to paste into Google Sheets for order sync (not loaded by the app) |
 | `mockup.html` | Original design mockup (reference only) |
 | `PLAN.md` | Project plan |
 

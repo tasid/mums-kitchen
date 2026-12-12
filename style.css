@@ -125,6 +125,9 @@ dialog h3 { margin: 0 0 16px; font-size: 20px; }
 .history ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
 .backup { display: flex; flex-direction: column; gap: 16px; }
 .backup p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.sync { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+.sync h4 { margin: 0; font-size: 16px; }
+.hint.error { color: var(--danger); }
 
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ok); color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: var(--shadow); font-weight: 600; transition: opacity .2s, transform .2s; z-index: 10; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
