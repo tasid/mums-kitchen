@@ -24,15 +24,16 @@ const empty = () => ({
   menu: [
     { id: 'mxiej67ph31w', name: 'Beef Tehari', price: 1500 },
     { id: 'mxiejqfgfpjk', name: 'Beef Vuna Khichuri', price: 1500 },
+    { id: 'mxif7cypr1xv', name: 'Morog Polau', price: 1500 },
     { id: 'mxiejxag4hvz', name: 'Fuchka', price: 500 },
     { id: 'mxif2vuwv29e', name: 'Chicken Paties', price: 300 },
     { id: 'mxif4cneauyj', name: 'Halim', price: 700 },
     { id: 'mxif4nc0llxr', name: 'Jhal Muri', price: 300 },
-    { id: 'mxif56bci37x', name: 'Chom Chom', price: 200 },
     { id: 'mxif71t6m3ne', name: 'Dal Puri', price: 200 },
-    { id: 'mxif7cypr1xv', name: 'Morog Polau', price: 1500 },
+    { id: 'mxif56bci37x', name: 'Chom Chom', price: 200 },
     { id: 'mxif7t8ge4bz', name: 'Dudh Chitoi', price: 200 },
     { id: 'mxif85rc06vo', name: 'Patisapta', price: 300 },
+    { id: 'mxkkyxh32upf', name: 'Sondesh', price: 200 },
   ],
   open: [], orders: [], nextCustomer: 1,
 });
