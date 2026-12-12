@@ -306,7 +306,7 @@ $('historyBtn').addEventListener('click', () => {
 
 // ---------- backup ----------
 $('backupBtn').addEventListener('click', () => {
-  $('sheetUrl').value = sheet ? sheet.url : '';
+  $('sheetUrl').value = sheet ? sheet.url : DEFAULT_SHEET_URL;
   $('sheetKey').value = sheet ? sheet.key : '';
   renderSync();
   $('backupDlg').showModal();
@@ -357,6 +357,8 @@ $('resetNumBtn').addEventListener('click', () => {
 // order IDs it already has, so sending the same order twice is safe.
 // URL and password live under their own key so Export data never includes them.
 const SHEET_KEY = 'mk-sheet';
+// Pre-filled in the Backup dialog; sync still starts only after the password is entered and saved.
+const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxFW2rAChctYkuEAdmSiOvvjPP_uuyJG5UDPksjyIjxH-TH1AIts2pGLmECdSyPeWAHzQ/exec';
 let sheet = null; // { url, key } or null when sync is off
 try { sheet = JSON.parse(localStorage.getItem(SHEET_KEY)); } catch { /* sync stays off */ }
 let syncing = false;
